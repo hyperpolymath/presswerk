@@ -6,7 +6,7 @@ bun = "latest"
 
 # Package managers
 cargo = "latest"
-go-task = "latest"
+just = "latest"
 
 # Formatting & Linting
 shfmt = "latest"
