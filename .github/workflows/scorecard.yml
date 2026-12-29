@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   analysis:
-    uses: hyperpolymath/standards/.github/workflows/scorecard-reusable.yml@da2c748aad55c1a1dcba00b60fe4a35017bc6540
+    uses: metadatastician/standards/.github/workflows/scorecard-reusable.yml@de59a42e2b9ab1ea69209663a09117c4f51dfb70
     permissions:
       contents: read
       security-events: write
