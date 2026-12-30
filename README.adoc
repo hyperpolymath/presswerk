@@ -104,6 +104,30 @@ presswerk-app          (→ ALL above; dioxus with mobile feature)
 * **0** clippy warnings, **0** audit vulnerabilities
 * **0** critical security findings (panic-attack)
 
+== Prerequisites
+
+* **just** — task runner; every command below is a `just` recipe.
+* **Rust 1.85 or newer** (the workspace sets `rust-version = "1.85"` and
+  edition 2024 in `Cargo.toml`), installed via
+  https://rustup.rs[rustup], with the `rustfmt` and `clippy` components
+  (`rustup component add rustfmt clippy`) — `just fmt-check`, `just lint`
+  and `just ci` need them.
+* **Dioxus CLI (`dx`)** — only for `just dev`, `just ios` and
+  `just android`, which run `dx serve`. Install it with
+  `cargo install dioxus-cli`.
+* **Desktop system libraries** — the desktop app (`crates/presswerk-app`,
+  Dioxus desktop) links GTK/WebKit on Linux, so building or running it
+  needs your distribution's GTK and WebKit development libraries (and a
+  C toolchain / build-essential). `just test-libs` deliberately avoids
+  these desktop linker dependencies; start there if you only want the
+  library crates.
+* **Idris 2** — only for `just verify-abi`.
+* **panic-attack** — only for `just assail`.
+
+There is no `rust-toolchain.toml`, `guix.scm` or `flake.nix` in this
+repository, so nothing pins or installs the toolchain for you.
+`mise.toml` lists tools for mise users but does not pin the Rust version.
+
 == Quick Start
 
 [source,bash]
