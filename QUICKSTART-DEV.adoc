@@ -1,111 +1,76 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
-// Template: QUICKSTART-DEV.adoc — clone → build → test → PR
-// Replace presswerk, {{BUILD_CMD}}, {{TEST_CMD}}, {{LANG_STACK}} with actuals
 = presswerk — Quick Start for Developers
 :toc:
 :toclevels: 2
 
-== Tech Stack
+== Tech stack
 
-{{LANG_STACK}}
+Rust workspace (edition 2024, `rust-version = "1.85"`): library crates
+`presswerk-core`, `presswerk-security`, `presswerk-document`,
+`presswerk-print`, `presswerk-bridge`, plus the Dioxus desktop app
+`presswerk-app`. Idris2 ABI proofs live in `src/abi/`; the Zig FFI is in
+`ffi/zig/`.
 
-== Set Up Development Environment
+== Prerequisites
 
-=== Option A: Guix (preferred)
+* **just** — task runner.
+* **Rust 1.85 or newer** via https://rustup.rs[rustup], with the
+  `rustfmt` and `clippy` components
+  (`rustup component add rustfmt clippy`).
+* **Dioxus CLI (`dx`)** for `just dev` / `just ios` / `just android`
+  (`cargo install dioxus-cli`); iOS additionally needs macOS + Xcode,
+  Android needs the Android NDK.
+* **GTK/WebKit development libraries** (Linux) to build or run the
+  desktop app; `just test-libs` avoids the desktop linker dependencies.
+* **Idris 2** for `just verify-abi`; **panic-attack** for `just assail`.
 
-[source,bash]
-----
-guix shell
-----
+There is no `just setup-dev` or `just panic-scan` recipe, and no
+`guix.scm`, `flake.nix` or `rust-toolchain.toml` in this repository, so
+`guix shell` / `nix develop` have nothing to load here. Earlier versions
+of this file promised those from an unfilled template.
 
-=== Option B: Nix (fallback)
-
-[source,bash]
-----
-nix develop
-----
-
-=== Option C: Manual
+== Set up
 
 [source,bash]
 ----
 git clone https://github.com/hyperpolymath/presswerk.git
 cd presswerk
-just setup-dev
+just doctor     # self-diagnostic
+just test-libs  # library-crate tests; avoids desktop linker deps
 ----
 
-== Build
+== Build and test
 
 [source,bash]
 ----
-{{BUILD_CMD}}
+just build      # cargo build --release --workspace
+just test       # cargo test --workspace (includes the desktop app)
+just test-libs  # core/security/document/print tests only
+just ci         # test-libs + lint + fmt-check
 ----
 
-== Test
+== Key recipes
 
 [source,bash]
 ----
-{{TEST_CMD}}
+just dev         # desktop dev server (needs dx + GTK/WebKit libraries)
+just lint        # clippy, warnings denied
+just fmt-check   # rustfmt check
+just bench       # criterion benchmarks
+just assail      # panic-attacker scan (needs panic-attack installed)
+just verify-abi  # type-check the Idris2 ABI proofs (needs Idris 2)
+just doctor      # self-diagnostic
+just tour        # guided tour of the codebase
 ----
 
-== Project Structure
-
-[source]
-----
-presswerk/
-├── src/                  # Source code
-├── src/abi/              # Idris2 ABI definitions (if applicable)
-├── ffi/zig/              # Zig FFI bridge (if applicable)
-├── tests/                # Test suite
-├── docs/                 # Documentation
-├── .machine_readable/    # Checkpoint files (STATE, META, ECOSYSTEM)
-├── Justfile              # Task runner recipes
-├── guix.scm              # Guix environment
-├── flake.nix             # Nix environment (fallback)
-└── 0-AI-MANIFEST.a2ml    # AI agent entry point
-----
-
-== Key Recipes
+== Before submitting a PR
 
 [source,bash]
 ----
-just build          # Build the project
-just test           # Run tests
-just doctor         # Self-diagnostic
-just lint           # Lint and format
-just panic-scan     # Security scan via panic-attacker
-just tour           # Guided tour of the codebase
+just ci         # test-libs + lint + fmt-check
 ----
 
-== Before Submitting a PR
-
-[source,bash]
-----
-just lint           # Format and lint
-just test           # All tests pass
-just panic-scan     # No new security issues
-----
-
-== Contractile Invariants
-
-Read `.machine_readable/MUST.contractile` before making changes.
-Key invariants that must never be violated:
-
-{{MUST_INVARIANTS}}
-
-== LLM/AI Agent Development
-
-If using an AI assistant, load the warmup context first:
-
-[source,bash]
-----
-just llm-context    # Outputs role-appropriate context
-----
-
-Or read `0-AI-MANIFEST.a2ml` and `.claude/CLAUDE.md` directly.
-
-== Get Help
+== Get help
 
 * **Architecture**: link:EXPLAINME.adoc[EXPLAINME.adoc]
-* **Wiki**: https://github.com/hyperpolymath/presswerk/wiki
 * **Report issue**: `just help-me`
